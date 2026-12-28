@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scruhtzee Admin Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-die">⚅</div>
+      <div>
+        <div class="brand-name">Scruhtzee Admin</div>
+        <div class="brand-sub">Mint wallet, rooms &amp; settlement console</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a href="/" class="btn btn-ghost btn-sm">← Game</a>
+      <span id="adminPubkey" class="pill hidden"></span>
+      <button id="adminLoginBtn" class="btn btn-primary btn-sm">Sign in (NIP-07)</button>
+      <label id="adminLiveWrap" class="row-inline small muted hidden" style="cursor:pointer;">
+        <input id="adminLiveToggle" type="checkbox" checked> Live (5s)
+      </label>
+      <button id="adminRefreshBtn" class="btn btn-secondary btn-sm hidden">Refresh</button>
+      <button id="adminLogoutBtn" class="btn btn-ghost btn-sm hidden">Sign out</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="container">
+    <section id="adminGate" class="card">
+      <h2 id="gateTitle">Connect with an Admin Nostr Key</h2>
+      <p id="gateMessage" class="muted">Sign in with NIP-07 (<code>window.nostr</code>). Only pubkeys listed in <code>ADMIN_PUBKEYS</code> can access this console.</p>
+      <button id="gateLoginBtn" class="btn btn-primary">Sign in (NIP-07)</button>
+      <pre id="gateSnippet" class="hidden" style="margin-top:12px;padding:10px;background:var(--bg-elev);border-radius:8px;"></pre>
+    </section>
+
+    <section id="adminDashboard" class="stack hidden">
+      <div class="card">
+        <div class="row-between">
+          <h3>Mint &amp; Wallet Status</h3>
+          <span id="mintStatusBadge" class="badge"></span>
+        </div>
+        <div id="walletSummary" class="small muted">Loading…</div>
+      </div>
+
+      <div class="card">
+        <h3>Settlements</h3>
+        <div id="settlementsTable" class="stack-sm small muted">No settlements yet.</div>
+      </div>
+
+      <div class="card">
+        <h3>Rooms</h3>
+        <div id="roomsTable" class="stack-sm small muted">No rooms yet.</div>
+      </div>
+
+      <div class="card">
+        <h3>Deposits</h3>
+        <div id="depositsTable" class="stack-sm small muted">No deposits yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

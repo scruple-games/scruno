@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScruNo — UNO with Scruple eCash</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brandHome" role="button" tabindex="0">
+      <div class="brand-logo">NO!</div>
+      <div>
+        <div class="brand-name">ScruNo</div>
+        <div class="brand-sub">Card play settled in Scruple eCash</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="mintBadge" class="badge badge-warn">MOCK</span>
+      <a id="adminLink" href="/admin" class="btn btn-ghost btn-sm hidden">Admin</a>
+      <div id="authArea">
+        <button id="loginBtn" class="btn btn-primary btn-sm">Sign in (NIP-07)</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="warningBanner" class="warning-banner hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="container">
+    <section id="welcomeView" class="view welcome-view">
+      <div class="welcome-hero">
+        <div class="welcome-copy">
+          <div class="eyebrow">℈ Scruple Edition · 2–6 Players</div>
+          <h1>Match colors.<br>Drop a +4.<br>Take the pot.</h1>
+          <p class="muted welcome-sub">
+            Classic 108-card UNO with provably fair HMAC-SHA256 deck shuffles, Wild color picker,
+            and exact-grain winner-takes-pool eCash payouts.
+          </p>
+          <div class="welcome-ctas">
+            <button id="welcomeLoginBtn" class="btn btn-primary btn-lg">Sign in with Nostr (NIP-07)</button>
+            <span class="muted small">No account or password — your pubkey holds your seat.</span>
+          </div>
+        </div>
+        <div class="welcome-showcase" aria-hidden="true">
+          <div class="hero-card-fan">
+            <div class="uno-card red hero-c1">
+              <span class="card-corner tl">7</span>
+              <div class="card-oval">7</div>
+              <span class="card-corner br">7</span>
+            </div>
+            <div class="uno-card wild hero-c2">
+              <span class="card-corner tl">+4</span>
+              <div class="card-oval">+4</div>
+              <span class="card-corner br">+4</span>
+            </div>
+            <div class="uno-card blue hero-c3">
+              <span class="card-corner tl">⇄</span>
+              <div class="card-oval">⇄</div>
+              <span class="card-corner br">⇄</span>
+            </div>
+          </div>
+          <div class="showcase-pill">Winner Takes 100% of Pool</div>
+        </div>
+      </div>
+
+      <div class="welcome-steps">
+        <div class="card step-card">
+          <div class="step-num">01</div>
+          <h3>Sign In with Nostr</h3>
+          <p class="muted small">Use any NIP-07 extension (<code>window.nostr</code>) to sign a one-time challenge. Your <code>kind:0</code> name prefills automatically.</p>
+        </div>
+        <div class="card step-card">
+          <div class="step-num">02</div>
+          <h3>Create or Join a Table</h3>
+          <p class="muted small">Pick your buy-in and fund via mint quote or exact <code>scashA…</code> bearer note — swap fees are absorbed up to the safety cap.</p>
+        </div>
+        <div class="card step-card">
+          <div class="step-num">03</div>
+          <h3>Empty Your Hand &amp; Settle</h3>
+          <p class="muted small">Call <strong>UNO!</strong> when you're down to 1 card. Verify the 108-card deck shuffle with Web Crypto and claim your exact payout.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="row-between">
+          <h3>Live Tables</h3>
+          <button id="welcomeRefreshRoomsBtn" class="btn btn-ghost btn-sm">Refresh</button>
+        </div>
+        <p class="muted small">Browse open lobbies or watch active matches before signing in.</p>
+        <div id="welcomeRoomsList" class="rooms-list muted">Loading live tables…</div>
+      </div>
+    </section>
+
+    <section id="homeView" class="view hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Create a Match</h2>
+          <p class="muted">Classic 108-card UNO for 2–6 players with provably fair HMAC-SHA256 shuffles. Winner takes the entire room pool to the exact grain!</p>
+          <form id="createRoomForm" class="stack">
+            <label>
+              <span>Room name <small class="muted">(optional)</small></span>
+              <input id="roomNameInput" type="text" maxlength="48" placeholder="Draw Four Chaos">
+            </label>
+            <label>
+              <span>Your display name</span>
+              <input id="displayNameInput" type="text" maxlength="24" placeholder="Auto-filled from Nostr kind:0">
+            </label>
+            <div class="row-2">
+              <label>
+                <span>Buy-in (grains)</span>
+                <input id="buyInInput" type="number" min="5000" step="1000" value="1000000">
+                <small id="buyInXslHint" class="muted">0.01 XSL</small>
+              </label>
+              <label>
+                <span>Max players</span>
+                <select id="maxPlayersSelect">
+                  <option value="2">2 players</option>
+                  <option value="3">3 players</option>
+                  <option value="4" selected>4 players</option>
+                  <option value="5">5 players</option>
+                  <option value="6">6 players</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Room</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Join by Room Code</h2>
+          <form id="joinCodeForm" class="row-inline">
+            <input id="joinCodeInput" type="text" maxlength="8" placeholder="ABC123" class="code-input">
+            <button type="submit" class="btn btn-secondary">Join</button>
+          </form>
+          <hr class="sep">
+          <div class="row-between">
+            <h3>Recent Rooms</h3>
+            <button id="refreshRoomsBtn" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div id="roomsList" class="rooms-list muted">Loading rooms…</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roomView" class="view hidden">
+      <div class="room-header card">
+        <div>
+          <div class="row-inline-wrap">
+            <h2 id="roomTitle">Room</h2>
+            <span id="roomCodeBadge" class="code-pill" title="Click to copy link">------</span>
+            <span id="roomStatusBadge" class="badge">LOBBY</span>
+          </div>
+          <div id="roomMeta" class="muted small"></div>
+        </div>
+        <div class="room-actions">
+          <button id="roomFairnessBtn" class="btn btn-secondary btn-sm" title="Inspect & verify provably fair deck shuffles">Fairness</button>
+          <button id="copyCodeBtn" class="btn btn-secondary btn-sm">Copy Code</button>
+          <button id="copyLinkBtn" class="btn btn-secondary btn-sm">Copy Link</button>
+          <button id="backHomeBtn" class="btn btn-ghost btn-sm">← Lobby</button>
+          <button id="leaveRoomBtn" class="btn btn-ghost btn-sm hidden">Leave</button>
+          <button id="cancelRoomBtn" class="btn btn-danger btn-sm hidden">Cancel Room</button>
+          <button id="startGameBtn" class="btn btn-primary btn-sm hidden">Start Match</button>
+        </div>
+      </div>
+
+      <div id="lobbyFundingPanel" class="card hidden">
+        <div class="grid-2">
+          <div>
+            <h3>Fund Your Buy-In</h3>
+            <p class="muted small">
+              Buy-in: <strong id="fundBuyInLabel"></strong>.
+              Incoming <code>scashA...</code> notes are swapped on receipt at the mint before crediting.
+            </p>
+            <div id="fundingStatusText" class="funding-status"></div>
+            <div id="fundingControls" class="stack-sm">
+              <button id="createQuoteBtn" class="btn btn-primary btn-sm">Create Mint Quote</button>
+              <div id="quoteBox" class="quote-box hidden">
+                <div class="small muted">Quote ID: <code id="quoteIdText"></code></div>
+                <div class="small muted">Deposit address: <code id="quoteAddrText"></code></div>
+                <div class="row-inline-wrap">
+                  <button id="simPayBtn" class="btn btn-secondary btn-sm hidden">Simulate L1 Pay (Mock)</button>
+                  <button id="claimQuoteBtn" class="btn btn-primary btn-sm">Claim &amp; Credit Buy-In</button>
+                </div>
+              </div>
+              <hr class="sep">
+              <label>
+                <span class="small">Or pay directly with a <code>scashA...</code> bearer note</span>
+                <textarea id="bearerNoteInput" rows="2" placeholder="scashA..."></textarea>
+              </label>
+              <button id="submitNoteBtn" class="btn btn-secondary btn-sm">Swap &amp; Fund Note</button>
+            </div>
+          </div>
+          <div>
+            <h3>Players in Lobby</h3>
+            <div id="lobbyPlayersList" class="players-lobby-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="matchCompletePanel" class="card hidden" style="margin-bottom:18px;">
+        <div class="settlement-hero">
+          <div class="eyebrow">Match Complete</div>
+          <h2 id="winnerHeroTitle" class="winner-hero-title">—</h2>
+          <div id="winnerHeroSub" class="muted small"></div>
+          <div class="row-inline-wrap" style="justify-content:center;margin-top:14px;">
+            <button id="toggleFinalBoardBtn" class="btn btn-secondary btn-sm">View Final Table</button>
+            <button id="settlementBackLobbyBtn" class="btn btn-ghost btn-sm">Back to Lobby</button>
+          </div>
+        </div>
+        <h3>Final Settlement &amp; Payout Claim</h3>
+        <p class="muted small" style="margin-top:0;">
+          Total pool strictly equals funded buy-ins (zero house float). Claim your payout as a fresh
+          <code>scashA…</code> bearer note or melt directly to a Scruple Bech32m address (&ge; 5,000 grains dust floor).
+        </p>
+        <div id="settlementHeroList" class="stack-sm"></div>
+      </div>
+
+      <div id="gameLayout" class="game-layout hidden">
+        <div class="main-column">
+          <div class="turn-strip card-tight">
+            <div id="turnBanner" class="turn-banner">Waiting…</div>
+            <div class="row-inline-wrap">
+              <span id="dirPill" class="pill">↻ Clockwise</span>
+              <span id="timerPill" class="pill">--:--</span>
+              <button id="resolveTimeoutBtn" class="btn btn-danger btn-sm hidden">Resolve Timeout</button>
+              <button id="concedeBtn" class="btn btn-ghost btn-sm danger-text hidden">Concede</button>
+            </div>
+          </div>
+
+          <div class="table-felt card">
+            <div id="opponentsStrip" class="opponents-strip"></div>
+
+            <div class="center-piles">
+              <button id="drawDeckBtn" class="uno-card card-back" title="Draw 1 card">
+                <div class="card-oval"><span>SCRU<br>NO!</span></div>
+                <div id="deckCountLabel" class="deck-count">108</div>
+              </button>
+
+              <div class="discard-wrap">
+                <div id="activeColorRing" class="color-ring">
+                  <div id="topDiscardSlot"></div>
+                </div>
+                <div id="activeColorLabel" class="small muted">Color: —</div>
+              </div>
+            </div>
+
+            <div class="table-actions">
+              <button id="unoBtn" class="btn btn-uno hidden">UNO!</button>
+              <button id="passBtn" class="btn btn-secondary hidden">Keep Card &amp; Pass</button>
+            </div>
+          </div>
+
+          <div id="handPanel" class="card">
+            <div class="row-between">
+              <h3>Your Hand <span id="handCountBadge" class="badge">0</span></h3>
+              <span class="small muted">Click a highlighted card to play it</span>
+            </div>
+            <div id="handRow" class="hand-row"></div>
+          </div>
+        </div>
+
+        <aside class="side-column">
+          <div id="settlementPanel" class="card hidden">
+            <h3>Settlement &amp; Payouts</h3>
+            <div id="settlementsList" class="stack-sm"></div>
+          </div>
+
+          <div class="card">
+            <h3>Game Log</h3>
+            <div id="moveLog" class="move-log"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Provably Fair Verifier Modal (Scrupoly style) -->
+  <div id="fairnessModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="fairnessModalTitle">
+    <div class="modal-card" style="width:min(540px,94vw);">
+      <div class="eyebrow" style="margin-bottom:6px;">Commit-Reveal Randomness</div>
+      <h3 id="fairnessModalTitle">Provably Fair Verifier</h3>
+      <p class="muted small" style="margin-top:0;">
+        Before turn 1, the server commits to a SHA-256 hash of its secret seed. Once the match ends,
+        the seed is revealed so your browser can independently verify the 108-card deck shuffle using Web Crypto.
+      </p>
+      <div id="fairnessBox" class="fairness-box small muted" style="background:var(--bg-elev);border:1px solid var(--border);border-radius:8px;padding:12px;"></div>
+      <div id="fairTerminalBox" class="hidden" style="background:var(--bg-elev);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:8px;">
+        <div class="row-between" style="margin-bottom:6px;">
+          <span class="small muted">Independent Terminal Check (sha256sum)</span>
+          <button id="copyFairCmdBtn" class="btn btn-secondary btn-sm">Copy Command</button>
+        </div>
+        <pre id="fairTerminalCmd" class="small" style="margin:0;white-space:pre-wrap;word-break:break-all;color:var(--accent);"></pre>
+      </div>
+      <div id="verifyResult" class="small" style="margin:8px 0;"></div>
+      <div id="fairOrderBox" class="hidden" style="background:var(--bg-elev);border:1px solid var(--border);border-radius:8px;padding:10px;margin-top:8px;">
+        <div class="row-between" style="margin-bottom:6px;">
+          <span class="small muted">Initial Shuffled Deck Order</span>
+          <span id="fairOrderCount" class="badge">0</span>
+        </div>
+        <div id="fairOrderList" class="small muted" style="max-height:150px;overflow-y:auto;line-height:1.6;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;"></div>
+      </div>
+      <div class="row-between" style="margin-top:12px;">
+        <button id="verifyFairnessBtn" class="btn btn-primary btn-sm hidden">Verify Deck Shuffle (Web Crypto)</button>
+        <button id="fairnessCloseBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wild color picker modal -->
+  <div id="colorModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Choose a Color</h3>
+      <div class="color-picker-grid">
+        <button class="color-pick red" data-color="red">Red</button>
+        <button class="color-pick yellow" data-color="yellow">Yellow</button>
+        <button class="color-pick green" data-color="green">Green</button>
+        <button class="color-pick blue" data-color="blue">Blue</button>
+      </div>
+      <div class="modal-footer">
+        <button id="colorCancelBtn" class="btn btn-ghost btn-sm">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
