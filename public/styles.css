@@ -295,3 +295,12 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
   margin: 4px 0 6px;
   color: var(--accent);
 }
+
+/* Shared scruple-game-kit payout claim QR & note styles */
+.qr-row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; margin-top: 10px; }
+.qr-img { width: 140px; height: 140px; background: #fff; padding: 6px; border-radius: 8px; border: 1px solid var(--border); }
+.fair-cmd-pre {
+  margin: 0; padding: 9px 11px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+  border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem; white-space: pre-wrap; word-break: break-all; color: var(--accent);
+}

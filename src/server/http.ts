@@ -4,11 +4,15 @@
  * and `node:crypto`.
  */
 
+import { execFile } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 import {
   EXPERIMENTAL_MINT_WARNING,
   SCRUPLE_CONSTANTS,
@@ -336,6 +340,28 @@ export function createAppServer(deps: AppDeps) {
           experimentalWarning: EXPERIMENTAL_MINT_WARNING,
           isAdmin: pubkey ? isAdmin(pubkey) : false,
         });
+        return;
+      }
+
+      if (method === "GET" && path === "/api/qr") {
+        const text = (url.searchParams.get("text") ?? "").trim();
+        if (!text || text.length > 2048) {
+          throw new HttpError(400, "Invalid QR text length (1..2048 chars)");
+        }
+        try {
+          const { stdout } = await execFileAsync(
+            "qrencode",
+            ["-t", "SVG", "-m", "2", "-o", "-", "--", text],
+            { maxBuffer: 512 * 1024 },
+          );
+          res.writeHead(200, {
+            "Content-Type": "image/svg+xml; charset=utf-8",
+            "Cache-Control": "private, max-age=300",
+          });
+          res.end(stdout);
+        } catch {
+          sendJson(res, 501, { error: "QR encoder unavailable on this host" });
+        }
         return;
       }
 
